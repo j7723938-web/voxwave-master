@@ -72,7 +72,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout VoxWaveMasterProcessor::crea
                 std::make_unique<AudioParameterFloat> (id (ParamID::eqHiMid),     "EQ Hi-Mid", eqRange, 0.0f, signedDecibels),
                 std::make_unique<AudioParameterFloat> (id (ParamID::eqHigh),      "EQ High",   eqRange, 0.0f, signedDecibels),
                 std::make_unique<AudioParameterFloat> (id (ParamID::width),       "Width",   NormalisableRange<float> (0.0f, 200.0f, 1.0f), 100.0f, percent),
-                std::make_unique<AudioParameterBool>  (id (ParamID::clipOn),      "Clip",    false),
+                std::make_unique<AudioParameterBool>  (id (ParamID::clipOn),      "Clip",    true),
                 std::make_unique<AudioParameterFloat> (id (ParamID::clipCeiling), "Ceiling", NormalisableRange<float> (-6.0f, 0.0f, 0.1f), -1.0f, decibels),
                 std::make_unique<AudioParameterFloat> (id (ParamID::volume),      "Volume",  volumeRange, 0.0f, volumeText));
 
@@ -100,6 +100,7 @@ void VoxWaveMasterProcessor::prepareToPlay (double sampleRate, int samplesPerBlo
     oversampling->initProcessing ((size_t) maxChunkSize);
     clipper.prepare (oversampledRate);
     saturation.reset (oversampledRate, 0.05);
+    clipPush.reset (oversampledRate, 0.05);
     outputGain.reset (sampleRate, 0.05);
 
     setLatencySamples (juce::roundToInt (oversampling->getLatencyInSamples()));
@@ -124,6 +125,7 @@ void VoxWaveMasterProcessor::reset()
         bandGains[b].setCurrentAndTargetValue (juce::Decibels::decibelsToGain (bandParams[b]->load()));
 
     saturation.setCurrentAndTargetValue (drive.load() * 0.01f * 0.3f);
+    clipPush.setCurrentAndTargetValue (clipPushTarget());
     const auto v = volume.load();
     outputGain.setCurrentAndTargetValue (v <= volumeMinDb ? 0.0f : juce::Decibels::decibelsToGain (v));
 }
@@ -158,6 +160,7 @@ void VoxWaveMasterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
     clipper.setEnabled (clipOn.load() > 0.5f);
     clipper.setCeiling (clipCeiling.load());
     saturation.setTargetValue (drive.load() * 0.01f * 0.3f);
+    clipPush.setTargetValue (clipPushTarget());
 
     const auto v = volume.load();
     outputGain.setTargetValue (v <= volumeMinDb ? 0.0f : juce::Decibels::decibelsToGain (v));
@@ -231,7 +234,7 @@ void VoxWaveMasterProcessor::processChunk (float* left, float* right, int numSam
     masterCompressor.process (left, right, numSamples, drive.load() * 0.01f);
     storeMax (gainReduction, masterCompressor.getBlockGainReduction());
 
-    // 8. Saturation + soft clipper at 4x
+    // 8. Loudness push + saturation + soft clipper at 4x
     {
         juce::dsp::AudioBlock<float> block (io, (size_t) numChannels, (size_t) numSamples);
         auto up = oversampling->processSamplesUp (block);
@@ -242,11 +245,12 @@ void VoxWaveMasterProcessor::processChunk (float* left, float* right, int numSam
         for (int i = 0; i < upSamples; ++i)
         {
             const auto amount = saturation.getNextValue();
+            const auto push = clipPush.getNextValue();
             clipper.advance();
 
-            ul[i] = clipper.process (MasterCompressor::saturate (ul[i], amount));
+            ul[i] = clipper.process (MasterCompressor::saturate (ul[i] * push, amount));
             if (ur != nullptr)
-                ur[i] = clipper.process (MasterCompressor::saturate (ur[i], amount));
+                ur[i] = clipper.process (MasterCompressor::saturate (ur[i] * push, amount));
         }
 
         oversampling->processSamplesDown (block);
@@ -269,6 +273,12 @@ void VoxWaveMasterProcessor::processChunk (float* left, float* right, int numSam
         if (right != nullptr)
             right[i] *= g;
     }
+}
+
+float VoxWaveMasterProcessor::clipPushTarget() const noexcept
+{
+    // Only with the clipper on: without it the push would raise the peaks.
+    return clipOn.load() > 0.5f ? juce::Decibels::decibelsToGain (MasterCompressor::pushDb (drive.load() * 0.01f)) : 1.0f;
 }
 
 juce::AudioProcessorEditor* VoxWaveMasterProcessor::createEditor()

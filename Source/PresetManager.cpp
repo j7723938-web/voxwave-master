@@ -6,7 +6,7 @@
 namespace
 {
     constexpr auto presetTag = "VoxWaveMasterPreset";
-    constexpr auto defaultPresetName = "Clean";
+    constexpr auto defaultPresetName = "Default";
     const juce::Identifier nameProperty { "presetName" };
 
     struct FactoryPreset
@@ -15,14 +15,14 @@ namespace
         std::map<juce::String, float> values; // anything not listed uses the parameter default
     };
 
-    // Values in parameter units (%, dB). The defaults equal "Clean".
+    // Values in parameter units (%, dB); anything not listed uses the parameter default.
     const std::vector<FactoryPreset>& getFactoryPresets()
     {
         static const std::vector<FactoryPreset> presets {
-            { "Clean",     {} },
+            { "Clean",     { { "clipon", 0.0f } } },
             { "Loud",      { { "drive", 70.0f }, { "eqlow", 2.0f }, { "eqhigh", 1.0f }, { "width", 110.0f }, { "clipon", 1.0f }, { "clipceiling", -2.0f } } },
             { "Warm",      { { "drive", 40.0f }, { "eqlow", 3.0f }, { "eqhimid", -1.0f }, { "clipon", 1.0f }, { "clipceiling", -1.0f } } },
-            { "Crisp",     { { "drive", 35.0f }, { "eqhigh", 3.0f }, { "eqlomid", -1.0f }, { "width", 120.0f } } },
+            { "Crisp",     { { "drive", 35.0f }, { "eqhigh", 3.0f }, { "eqlomid", -1.0f }, { "width", 120.0f }, { "clipon", 0.0f } } },
             { "808 Heavy", { { "sublevel", 6.0f }, { "punchlevel", 3.0f }, { "drive", 60.0f }, { "eqlow", 2.0f }, { "clipon", 1.0f }, { "clipceiling", -1.0f } } },
             { "Trap",      { { "sublevel", 4.0f }, { "punchlevel", 4.0f }, { "airlevel", 2.0f }, { "drive", 55.0f }, { "width", 130.0f }, { "clipon", 1.0f }, { "clipceiling", -2.0f } } },
             { "Boom Bap",  { { "punchlevel", 5.0f }, { "drive", 50.0f }, { "eqlomid", 2.0f }, { "width", 90.0f } } },

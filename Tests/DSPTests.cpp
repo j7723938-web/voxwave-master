@@ -135,6 +135,36 @@ namespace
         check (rmsGain > 1.0f, "drive 80 % raises RMS by > 1 dB (dB)", rmsGain);
         check (peakGain < 0.5f, "drive 80 % keeps the peak level (dB change)", peakGain);
         check (comp.getMakeUpDb() > 1.0f, "drive 80 % applies make-up gain (dB)", comp.getMakeUpDb());
+
+        // Full loudness path: DRIVE 100 % + push into the clipper at a -1 dB ceiling
+        for (const auto drive : { 0.5f, 1.0f })
+        {
+            MasterCompressor c;
+            c.prepare (sr, n);
+            SoftClipper clipper;
+            clipper.prepare (sr);
+            clipper.setCeiling (-1.0f);
+            clipper.setEnabled (true);
+            clipper.reset();
+
+            auto x = in, y = in;
+            c.process (x.data(), y.data(), n, drive);
+            const auto push = juce::Decibels::decibelsToGain (MasterCompressor::pushDb (drive));
+            for (auto& v : x)
+            {
+                clipper.advance();
+                v = clipper.process (MasterCompressor::saturate (v * push, drive * 0.3f));
+            }
+
+            // Same input normalised to the same -1 dB peak, as a fair "just turn it up" reference
+            const auto reference = rms (in, n / 2) * juce::Decibels::decibelsToGain (-1.0f) / peak (in, n / 2);
+            const auto gain = juce::Decibels::gainToDecibels (rms (x, n / 2) / reference);
+            char label[96];
+            std::snprintf (label, sizeof (label), "drive %.0f %% + clip: louder than peak-normalised input (dB)", drive * 100.0f);
+            check (gain > (drive > 0.9f ? 6.0f : 2.5f), label, gain);
+            std::snprintf (label, sizeof (label), "drive %.0f %% + clip: peak <= -1 dB ceiling (dBFS)", drive * 100.0f);
+            check (peak (x, 0) <= juce::Decibels::decibelsToGain (-1.0f) + 1.0e-5f, label, juce::Decibels::gainToDecibels (peak (x, 0)));
+        }
     }
 
     void testEqAndWidth()

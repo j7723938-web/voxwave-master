@@ -140,7 +140,7 @@ MasterView::MasterView (VoxWaveMasterProcessor& p)
     setOpaque (true);
 
     drive.setLarge (true);
-    drive.setTooltip ("Loudness: compression + automatic make-up + gentle saturation. Peaks go down, the body comes up.");
+    drive.setTooltip ("Loudness: compression with automatic make-up and gentle saturation. With CLIP on, DRIVE also pushes up to +12 dB into the clipper: the beat gets audibly louder while the peaks stay at the ceiling.");
     sub.setTooltip ("Sub band (below 120 Hz)");
     punch.setTooltip ("Punch band (120 Hz - 4.5 kHz): kick, snare, body");
     air.setTooltip ("Air band (above 4.5 kHz): hats, melody, presence");
@@ -155,7 +155,7 @@ MasterView::MasterView (VoxWaveMasterProcessor& p)
         s->setTitleFontSize (9.0f);
 
     clip.setClickingTogglesState (true);
-    clip.setTooltip ("Soft clipper (4x oversampled)");
+    clip.setTooltip ("Soft clipper (4x oversampled). Needed for real loudness: DRIVE pushes into it, the ceiling holds the peaks.");
 
     presetBox.setJustificationType (juce::Justification::centred);
     presetBox.setTitle ("Preset");

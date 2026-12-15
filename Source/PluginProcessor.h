@@ -84,6 +84,7 @@ public:
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     void processChunk (float* left, float* right, int numSamples) noexcept;
+    float clipPushTarget() const noexcept;
 
     MultibandSplitter splitter;
     std::array<Compressor, MultibandSplitter::numBands> bandCompressors;
@@ -96,6 +97,7 @@ private:
     SoftClipper clipper;
     std::unique_ptr<juce::dsp::Oversampling<float>> oversampling;
     juce::SmoothedValue<float> saturation;
+    juce::SmoothedValue<float, juce::ValueSmoothingTypes::Multiplicative> clipPush { 1.0f };
     juce::SmoothedValue<float> outputGain;
 
     int maxChunkSize = 512;

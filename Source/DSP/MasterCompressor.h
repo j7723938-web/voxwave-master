@@ -65,6 +65,16 @@ public:
     float getBlockGainReduction() const noexcept { return blockReductionDb; }
     float getMakeUpDb() const noexcept { return makeUpDb; }
 
+    /** Extra gain that DRIVE pushes into the soft clipper while CLIP is on:
+        0 dB at 0 %, 2 dB at 25 %, 5 dB at 50 %, 7.5 dB at 70 %, 12 dB at 100 %. The clipper's
+        ceiling holds the peaks, so this is where the audible loudness comes from. */
+    static constexpr float maxPushDb = 12.0f;
+    static float pushDb (float drive) noexcept
+    {
+        const auto d = juce::jlimit (0.0f, 1.0f, drive);
+        return maxPushDb * std::pow (d, 1.3f);
+    }
+
     /** Dezent saturation: (1 - a) x + a tanh(x), with a = drive * 0.3.
         Unity gain for small signals. */
     static float saturate (float x, float amount) noexcept

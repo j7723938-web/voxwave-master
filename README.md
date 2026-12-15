@@ -32,7 +32,7 @@ xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"VoxWave Master.vst
 ```
 Input → 3-band split (120 Hz / 4.5 kHz, Linkwitz-Riley 24 dB/oct) → SUB / PUNCH / AIR level
       → band compression → sum → EQ → width → DRIVE (glue compressor + make-up + saturation)
-      → soft clipper (4x oversampled) → VOLUME → meter
+      → loudness push + soft clipper (4x oversampled) → VOLUME → meter
 ```
 
 ## Controls
@@ -42,13 +42,13 @@ Input → 3-band split (120 Hz / 4.5 kHz, Linkwitz-Riley 24 dB/oct) → SUB / PU
 | **SUB** | ±12 dB | 0 dB | Level of everything below 120 Hz (808, sub) |
 | **PUNCH** | ±12 dB | 0 dB | 120 Hz – 4.5 kHz: kick, snare, body |
 | **AIR** | ±12 dB | 0 dB | Above 4.5 kHz: hats, melody, presence |
-| **DRIVE** | 0–100 % | 25 % | Loudness. Threshold 0 → −30 dBFS at 4:1; the automatic make-up gives back what came off the peaks, so the peak level stays and the body comes up; plus gentle tanh saturation |
+| **DRIVE** | 0–100 % | 25 % | Loudness. Threshold 0 → −30 dBFS at 4:1; the automatic make-up gives back what came off the peaks, plus gentle tanh saturation. With CLIP on, DRIVE also pushes up to +12 dB into the clipper, which is what makes the beat audibly louder |
 | **LOW** | ±6 dB | 0 dB | 80 Hz shelf |
 | **LO-MID** | ±6 dB | 0 dB | 500 Hz bell, Q 1 |
 | **HI-MID** | ±6 dB | 0 dB | 3 kHz bell, Q 1 |
 | **HIGH** | ±6 dB | 0 dB | 10 kHz shelf |
 | **WIDTH** | 0–200 % | 100 % | Mid/side width; 0 % is mono. Above 150 % the plugin warns about mono compatibility |
-| **CLIP** | on/off | off | Soft clipper, 4x oversampled |
+| **CLIP** | on/off | on | Soft clipper, 4x oversampled. Off = no loudness push, DRIVE then only compresses |
 | **CEILING** | −6…0 dB | −1 dB | The clipper's ceiling; while CLIP is on, the output never exceeds it (before VOLUME) |
 | **VOLUME** | −inf…+6 dB | 0 dB | Output gain |
 
@@ -60,8 +60,9 @@ which is reported to the host.
 and LOAD. User presets (`*.masterpreset`) are stored in `~/Library/Application Support/VoxWave/Master/Presets`
 on macOS and `%APPDATA%\VoxWave\Master\Presets` on Windows.
 
-**Starting point:** load *Clean*, turn DRIVE up until the beat feels dense but the drums still hit,
-switch CLIP on with the ceiling at −1 dB, then use SUB / PUNCH / AIR for balance.
+**Making a beat loud:** leave CLIP on with the ceiling at −1 dB and turn DRIVE up. Around 50 % the beat
+is clearly louder (about +5 dB push), 70–100 % is competitive loudness (+7.5 to +12 dB). Stop when the kick
+loses its snap, then use SUB / PUNCH / AIR for balance. *Loud* and *Trap* are good starting points.
 
 ## Building
 
