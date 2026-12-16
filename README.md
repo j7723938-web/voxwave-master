@@ -53,6 +53,10 @@ Input → 3-band split (120 Hz / 4.5 kHz, Linkwitz-Riley 24 dB/oct) → SUB / PU
 | **VOLUME** | −inf…+6 dB | 0 dB | Output gain |
 
 Each band also gets a light, fixed compression (SUB 2:1 30/100 ms, PUNCH 3:1 5/80 ms, AIR 2:1 10/60 ms).
+**Interface (v2):** shader-based Liquid Glass (refraction, chromatic dispersion, specular highlights,
+soft shadows), rendered on the GPU with OpenGL. Dark mode by default, light mode as an option. The audio
+processing is identical to 1.x.
+
 Every parameter is smoothed and can be automated. The oversampling adds a few samples of latency,
 which is reported to the host.
 
@@ -67,7 +71,8 @@ loses its snap, then use SUB / PUNCH / AIR for balance. *Loud* and *Trap* are go
 ## Building
 
 Requires CMake 3.22+ and a C++17 compiler (Xcode on macOS, Visual Studio 2022 or later on Windows).
-JUCE 8 is included as a submodule and is the only dependency.
+JUCE 8 and the shared [VoxWave Liquid Glass](https://github.com/j7723938-web/voxwave-liquid-glass) UI
+module are included as submodules. Minimum systems: macOS 10.15, Windows 10 (64-bit).
 
 ```sh
 git clone --recursive https://github.com/j7723938-web/voxwave-master.git
