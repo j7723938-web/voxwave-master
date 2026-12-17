@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.22)
 
 # Both must be set before project()
-set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "Minimum macOS version")
+set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "Minimum macOS version")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-project(VoxWaveMaster VERSION 2.0.0 LANGUAGES C CXX)
+project(VoxWaveMaster VERSION 1.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -19,13 +19,6 @@ if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/JUCE/CMakeLists.txt")
 endif()
 
 add_subdirectory(JUCE EXCLUDE_FROM_ALL)
-
-if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/modules/voxwave-liquid-glass/voxwave_liquid_glass/voxwave_liquid_glass.h")
-    message(FATAL_ERROR "The Liquid Glass module is missing. Run: git submodule update --init --recursive")
-endif()
-
-# Shared VoxWave Liquid Glass UI (shader-based glass, widgets, theme)
-juce_add_module(${CMAKE_CURRENT_SOURCE_DIR}/modules/voxwave-liquid-glass/voxwave_liquid_glass)
 
 set(VOXWAVE_FORMATS VST3)
 if(APPLE)
@@ -51,7 +44,9 @@ target_sources(VoxWaveMaster PRIVATE
     Source/DSP/MasterCompressor.cpp
     Source/DSP/SoftClipper.cpp
     Source/DSP/MasterEQ.cpp
-    Source/DSP/StereoWidener.cpp)
+    Source/DSP/StereoWidener.cpp
+    Source/UI/GlassKnob.cpp
+    Source/UI/GlassSlider.cpp)
 
 target_compile_definitions(VoxWaveMaster PUBLIC
     JUCE_WEB_BROWSER=0
@@ -62,7 +57,6 @@ target_link_libraries(VoxWaveMaster
     PRIVATE
         juce::juce_audio_utils
         juce::juce_dsp
-        voxwave_liquid_glass
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
